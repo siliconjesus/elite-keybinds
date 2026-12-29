@@ -21,7 +21,8 @@ Also on the desk: Stream Deck MK.2, Keychron K10, Logitech G502 X.
   `cards/cards-letter.pdf` and `cards/cards-a4.pdf` (one stick per landscape page).
   Give it a snapshot's `Custom.4.2.binds` to draw that instead of the live file.
   `cards/layout.json` holds each button's box on the templates, in pixels.
-  The templates and the cards are kept out of git (see `.gitignore`).
+  The blank templates are VKB's Gladiator NXT EVO button charts, shared on the
+  Frontier forums; they are VKB's, not covered by this repo's license.
 - `scripts/streamdeck.py`: installs an Elite page for a 15-key Stream Deck into StreamController.
 
 ## License
