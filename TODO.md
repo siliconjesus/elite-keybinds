@@ -7,6 +7,7 @@ Status keys: `[ ]` to do, `[~]` in progress, `[!]` blocked, `[?]` idea, `[x]` do
 - [~] Test the DualVKB axes in the game (direction of throttle, pitch, twist)
 - [ ] Record the right stick's button numbers with scripts/buttons.py, then bind weapons, targeting and countermeasures
 - [~] Test the Stream Deck Elite page in the game
+- [ ] Invert the right stick twist (Joy_RZAxis): ship yaw (YawAxisRaw) and SRV airborne roll (BuggyRollAxisRaw) both use it; set `<Inverted Value="1" />` with the game closed
 
 ## Later
 - [x] Printable reference card (scripts/cards.py)
