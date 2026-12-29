@@ -20,3 +20,4 @@ Status keys: `[ ]` to do, `[~]` in progress, `[!]` blocked, `[?]` idea, `[x]` do
 - 2026-12-29: Added scripts/cards.py: labelled VKB EVO cards (PNG, Letter and A4 PDF) from the bindings.
 - 2026-12-29: Swapped yaw and roll on the right stick (left/right = roll, twist = yaw); snapshot binds/snapshots/2026-12-29-1805, cards redrawn.
 - 2026-12-29: Added 23 stick bindings (right base gear/scoop/lights, right C1 UI nav, right A4 panels, heat sink, subsystems; left speed presets, flight assist, FSS, radar range) with scripts/assign.py; snapshot binds/snapshots/2026-12-29-1813. Right thumb controls send no analog axis, so thrust is still keyboard-only.
+- 2026-12-29: Thrusters on the right 8-way hat (up/down vertical, left/right lateral); snapshot binds/snapshots/2026-12-29-1813-b.
