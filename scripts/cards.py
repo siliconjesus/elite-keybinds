@@ -5,7 +5,8 @@ cards.py [FILE] [--out DIR]
 
 FILE defaults to the live Custom.4.2.binds. Writes evo-left.png and evo-right.png
 and two-page PDFs (cards-letter.pdf, cards-a4.pdf; landscape, 300 dpi, 1/4 inch
-margin) to DIR, plus the same set for the SRV (evo-left-srv.png, cards-srv-letter.pdf, ...), default cards/. The templates are
+margin; the ship PDFs get a third page with the on-foot keyboard and mouse
+bindings) to DIR, plus the same set for the SRV (evo-left-srv.png, cards-srv-letter.pdf, ...), default cards/. The templates are
 cards/src/evo-left.jpg and cards/src/evo-right.jpg; cards/layout.json gives each
 button's box on them in pixels.
 
@@ -210,6 +211,196 @@ def on_paper(img, size, margin=DPI // 4):
     return page
 
 
+ONFOOT = [  # (group, action, label); actions not listed go under "Other"
+    ("Move", "HumanoidForwardButton", "Forward"), ("Move", "HumanoidBackwardButton", "Back"),
+    ("Move", "HumanoidStrafeLeftButton", "Strafe left"), ("Move", "HumanoidStrafeRightButton", "Strafe right"),
+    ("Move", "HumanoidSprintButton", "Sprint"), ("Move", "HumanoidWalkButton", "Walk"),
+    ("Move", "HumanoidCrouchButton", "Crouch"), ("Move", "HumanoidJumpButton", "Jump / jetpack"),
+    ("Combat", "HumanoidPrimaryFireButton", "Fire"), ("Combat", "HumanoidZoomButton", "Aim / zoom"),
+    ("Combat", "HumanoidReloadButton", "Reload"), ("Combat", "HumanoidMeleeButton", "Melee"),
+    ("Combat", "HumanoidThrowGrenadeButton", "Throw grenade"),
+    ("Combat", "HumanoidSelectNextGrenadeTypeButton", "Next grenade type"),
+    ("Combat", "HumanoidSelectFragGrenade", "Frag grenade"), ("Combat", "HumanoidSelectEMPGrenade", "EMP grenade"),
+    ("Combat", "HumanoidSelectShieldGrenade", "Shield projector"),
+    ("Combat", "HumanoidToggleShieldsButton", "Suit shields"),
+    ("Weapons & tools", "HumanoidSelectPrimaryWeaponButton", "Primary weapon"),
+    ("Weapons & tools", "HumanoidSelectSecondaryWeaponButton", "Secondary weapon"),
+    ("Weapons & tools", "HumanoidSwitchToRechargeTool", "Energylink"),
+    ("Weapons & tools", "HumanoidSwitchToCompAnalyser", "Profile analyser"),
+    ("Weapons & tools", "HumanoidSwitchToSuitTool", "Suit tool (cutter, sampler, scanner)"),
+    ("Weapons & tools", "HumanoidSelectNextWeaponButton", "Next weapon"),
+    ("Weapons & tools", "HumanoidSelectPreviousWeaponButton", "Previous weapon"),
+    ("Weapons & tools", "HumanoidHideWeaponButton", "Holster"),
+    ("Weapons & tools", "HumanoidToggleToolModeButton", "Tool mode"),
+    ("Weapons & tools", "HumanoidUtilityWheelCycleMode", "Utility wheel mode"),
+    ("Items", "HumanoidHealthPack", "Medkit"), ("Items", "HumanoidBattery", "Energy cell"),
+    ("Items", "HumanoidItemWheelButton", "Item wheel"),
+    ("Items", "HumanoidToggleFlashlightButton", "Flashlight"),
+    ("Items", "HumanoidToggleNightVisionButton", "Night vision"),
+    ("Interact", "HumanoidPrimaryInteractButton", "Interact"),
+    ("Interact", "HumanoidSecondaryInteractButton", "Interact (secondary)"),
+    ("Interact", "HumanoidOpenAccessPanelButton", "Access panel"),
+    ("Interact", "HumanoidConflictContextualUIButton", "Conflict zone menu"),
+    ("Interact", "HumanoidToggleMissionHelpPanelButton", "Mission help"),
+    ("Interact", "HumanoidClearAuthorityLevel", "Clear authority level"),
+    ("Interact", "HumanoidEmoteWheelButton", "Emote wheel"), ("Interact", "HumanoidEmoteSlot1", "Emote 1"),
+]
+# Shorter names for the keycaps, where the list name is too long for a key.
+KEYCAP = {"HumanoidSwitchToSuitTool": "Suit tool", "HumanoidConflictContextualUIButton": "CZ menu",
+          "HumanoidToggleMissionHelpPanelButton": "Mission help",
+          "HumanoidSecondaryInteractButton": "Interact 2", "HumanoidEmoteWheelButton": "Emotes",
+          "HumanoidSelectNextGrenadeTypeButton": "Next grenade", "HumanoidClearAuthorityLevel": "Clear authority",
+          "HumanoidToggleToolModeButton": "Tool mode"}
+KEYNAMES = {"LeftControl": "L Ctrl", "LeftShift": "L Shift", "LeftAlt": "L Alt", "Slash": "/",
+            "Minus": "-", "Space": "Space", "Tab": "Tab", "Mouse_1": "Left click",
+            "Mouse_2": "Right click", "Mouse_3": "Middle click",
+            "Pos_Mouse_ZAxis": "Wheel up", "Neg_Mouse_ZAxis": "Wheel down"}
+
+
+def keyname(ctl):
+    k = ctl.split(":", 1)[1]
+    k = k.removeprefix("Key_")
+    return KEYNAMES.get(k, k)
+
+
+def _kb104():
+    """Generic ANSI 104-key layout: [(ed_key, caption, x, y, w, h)] in key units."""
+    keys = []
+
+    def row(y, x, items):
+        for it in items:
+            if it is None:
+                x += 0.5
+                continue
+            ed, cap, w = (it + (1,))[:3] if len(it) == 2 else it
+            keys.append((ed, cap, x, y, w, 1))
+            x += w
+
+    row(0, 0, [("Escape", "Esc")] + [None, None] + [(f"F{i}", f"F{i}") for i in range(1, 5)] + [None]
+        + [(f"F{i}", f"F{i}") for i in range(5, 9)] + [None]
+        + [(f"F{i}", f"F{i}") for i in range(9, 13)])
+    row(0, 15.25, [("PrintScreen", "PrtSc"), ("ScrollLock", "ScrLk"), ("Pause", "Pause")])
+    row(1.5, 0, [("Grave", "`")] + [(str(i % 10), str(i % 10)) for i in range(1, 11)]
+        + [("Minus", "-"), ("Equals", "="), ("Backspace", "Backspace", 2)])
+    row(2.5, 0, [("Tab", "Tab", 1.5)] + [(c, c) for c in "QWERTYUIOP"]
+        + [("LeftBracket", "["), ("RightBracket", "]"), ("BackSlash", "\\", 1.5)])
+    row(3.5, 0, [("CapsLock", "Caps", 1.75)] + [(c, c) for c in "ASDFGHJKL"]
+        + [("SemiColon", ";"), ("Apostrophe", "'"), ("Enter", "Enter", 2.25)])
+    row(4.5, 0, [("LeftShift", "Shift", 2.25)] + [(c, c) for c in "ZXCVBNM"]
+        + [("Comma", ","), ("Period", "."), ("Slash", "/"), ("RightShift", "Shift", 2.75)])
+    row(5.5, 0, [("LeftControl", "Ctrl", 1.25), ("LeftWin", "Win", 1.25), ("LeftAlt", "Alt", 1.25),
+                 ("Space", "Space", 6.25), ("RightAlt", "Alt", 1.25), ("RightWin", "Win", 1.25),
+                 ("Apps", "Menu", 1.25), ("RightControl", "Ctrl", 1.25)])
+    row(1.5, 15.25, [("Insert", "Ins"), ("Home", "Home"), ("PageUp", "PgUp")])
+    row(2.5, 15.25, [("Delete", "Del"), ("End", "End"), ("PageDown", "PgDn")])
+    row(4.5, 16.25, [("UpArrow", "Up")])
+    row(5.5, 15.25, [("LeftArrow", "Left"), ("DownArrow", "Down"), ("RightArrow", "Right")])
+    row(1.5, 18.5, [("NumLock", "Num"), ("Numpad_Divide", "/"), ("Numpad_Multiply", "*"),
+                    ("Numpad_Subtract", "-")])
+    row(2.5, 18.5, [("Numpad_7", "7"), ("Numpad_8", "8"), ("Numpad_9", "9")])
+    row(3.5, 18.5, [("Numpad_4", "4"), ("Numpad_5", "5"), ("Numpad_6", "6")])
+    row(4.5, 18.5, [("Numpad_1", "1"), ("Numpad_2", "2"), ("Numpad_3", "3")])
+    row(5.5, 18.5, [("Numpad_0", "0", 2), ("Numpad_Decimal", ".")])
+    keys.append(("Numpad_Add", "+", 21.5, 2.5, 1, 2))
+    keys.append(("Numpad_Enter", "Enter", 21.5, 4.5, 1, 2))
+    return keys
+
+
+def _wrap(draw, text, width, size, maxlines):
+    """Largest font (down to 14) at which text wraps into maxlines lines of width."""
+    while size >= 14:
+        f = ImageFont.truetype(FONT.format("Bold"), size)
+        lines, cur = [], ""
+        for word in text.split():
+            t = (cur + " " + word).strip()
+            if draw.textlength(t, font=f) <= width:
+                cur = t
+            else:
+                lines.append(cur)
+                cur = word
+        lines.append(cur)
+        if len(lines) <= maxlines and all(draw.textlength(l, font=f) <= width for l in lines):
+            return f, lines
+        size -= 1
+    return f, lines
+
+
+def onfoot_page(used, size, title):
+    """On-foot (Humanoid) bindings: a 104-key keyboard with the bound keys labelled,
+    and below it the full list in groups, mouse buttons included."""
+    by_action, by_key = {}, {}
+    labels = {a: l for _, a, l in ONFOOT}
+    for ctl, actions in used.items():
+        dev = ctl.split(":")[0]
+        if dev not in ("Keyboard", "Mouse"):
+            continue
+        for a in actions:
+            if a.startswith("Humanoid"):
+                by_action.setdefault(a, []).append(keyname(ctl))
+                if dev == "Keyboard":
+                    label = KEYCAP.get(a) or labels.get(a, nice(a).removeprefix("Humanoid "))
+                    by_key.setdefault(ctl.split(":", 1)[1].removeprefix("Key_"), []).append(label)
+    page = Image.new("RGB", size, "white")
+    draw = ImageDraw.Draw(page)
+    pw, ph = size
+    m = DPI // 2
+    draw.text((m, m - 60), title, font=ImageFont.truetype(FONT.format("Bold"), 60), fill="black")
+
+    # Keyboard.
+    unit = (pw - 2 * m) / 22.5
+    kx0, ky0 = m, m + 50
+    cap_f = ImageFont.truetype(FONT.format("Regular"), 22)
+    for ed, cap, x, y, w, h in _kb104():
+        x0, y0 = kx0 + x * unit + 3, ky0 + y * unit + 3
+        x1, y1 = x0 + w * unit - 6, y0 + h * unit - 6
+        bound = by_key.get(ed)
+        draw.rounded_rectangle((x0, y0, x1, y1), 10, fill="#d6e4fb" if bound else "white",
+                               outline="black" if bound else "#999999", width=3 if bound else 2)
+        draw.text((x0 + 8, y0 + 4), cap, font=cap_f, fill="#555555")
+        if bound:
+            f, lines = _wrap(draw, " / ".join(dict.fromkeys(bound)), x1 - x0 - 12, 24, 3)
+            lh = f.getbbox("Ag")[3] + 2
+            ty = y0 + 30 + (y1 - y0 - 30 - lh * len(lines)) / 2
+            for l in lines:
+                draw.text((x0 + (x1 - x0 - draw.textlength(l, font=f)) / 2, ty), l, font=f, fill="black")
+                ty += lh
+
+    # Grouped list below the keyboard.
+    known = set(labels)
+    rows = [(g, l, by_action[a]) for g, a, l in ONFOOT if a in by_action]
+    rows += [("Other", nice(a).removeprefix("Humanoid "), k) for a, k in sorted(by_action.items())
+             if a not in known]
+    groups = []
+    for g, l, k in rows:
+        if not groups or groups[-1][0] != g:
+            groups.append((g, []))
+        groups[-1][1].append((l, k))
+    top = ky0 + 6.5 * unit + 50
+    group_f = ImageFont.truetype(FONT.format("Bold"), 38)
+    label_f = ImageFont.truetype(FONT.format("Regular"), 34)
+    key_f = ImageFont.truetype(FONT.format("Bold"), 28)
+    cols, line = 3, 52
+    colw = (pw - 2 * m) // cols
+    col, y = 0, top
+    for g, items in groups:
+        need = line * (len(items) + 1)
+        if y + need > ph - m and y > top:
+            col, y = col + 1, top
+        x = m + col * colw
+        draw.text((x, y), g, font=group_f, fill="#1a56c4")
+        y += line
+        for label, keys in items:
+            kx = x
+            for k in keys:
+                w = draw.textlength(k, font=key_f) + 18
+                draw.rounded_rectangle((kx, y - 2, kx + w, y + 40), 6, outline="black", width=2)
+                draw.text((kx + 9, y + 2), k, font=key_f, fill="black")
+                kx += w + 8
+            draw.text((max(kx + 8, x + 300), y), label, font=label_f, fill="black")
+            y += line
+        y += 14
+    return page
+
 def main(argv):
     ap = argparse.ArgumentParser()
     ap.add_argument("file", nargs="?", default=str(binds.LIVE / "Custom.4.2.binds"))
@@ -232,6 +423,8 @@ def main(argv):
             print(out / f"evo-{side}{suffix}.png")
         for name, size in PAPER.items():
             sheets = [on_paper(p, size) for p in pages]
+            if mode == "ship":
+                sheets.append(onfoot_page(used, size, f"On foot: keyboard and mouse ({when:%Y-%m-%d})"))
             path = out / f"cards{suffix}-{name}.pdf"
             sheets[0].save(path, save_all=True, append_images=sheets[1:], resolution=DPI)
             print(path)

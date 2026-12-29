@@ -22,3 +22,4 @@ Status keys: `[ ]` to do, `[~]` in progress, `[!]` blocked, `[?]` idea, `[x]` do
 - 2026-12-29: Added 23 stick bindings (right base gear/scoop/lights, right C1 UI nav, right A4 panels, heat sink, subsystems; left speed presets, flight assist, FSS, radar range) with scripts/assign.py; snapshot binds/snapshots/2026-12-29-1813. Right thumb controls send no analog axis, so thrust is still keyboard-only.
 - 2026-12-29: Thrusters on the right 8-way hat (up/down vertical, left/right lateral); snapshot binds/snapshots/2026-12-29-1813-b.
 - 2026-12-29: SRV bindings mirror the ship layout (steer/turret on right X/Y, drive speed on left Y, jump thrusters on the right hat up, recall ship/scoop/headlights on the right base, panels, pips, handbrake, drive assist); SRV cards added; snapshot binds/snapshots/2026-12-29-1815.
+- 2026-12-29: Ship PDFs get a third page: on-foot keyboard and mouse bindings on a 104-key keyboard plus a grouped list.

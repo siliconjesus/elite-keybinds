@@ -21,7 +21,8 @@ Also on the desk: Stream Deck MK.2, Keychron K10, Logitech G502 X.
   replace the Secondary one; keeps the game's CRLF layout. Close the game first.
 - `scripts/cards.py`: fills the VKB Gladiator EVO templates in `cards/src/` with the
   current bindings and writes ship and SRV cards: `cards/evo-left.png`, `cards/evo-right.png`, `cards/evo-*-srv.png`,
-  `cards/cards-letter.pdf` and `cards/cards-a4.pdf` (one stick per landscape page).
+  `cards/cards-letter.pdf` and `cards/cards-a4.pdf` (one stick per landscape page, plus
+  a page with the on-foot keyboard and mouse bindings drawn on a 104-key keyboard).
   Give it a snapshot's `Custom.4.2.binds` to draw that instead of the live file.
   `cards/layout.json` holds each button's box on the templates, in pixels.
   The blank templates are VKB's Gladiator NXT EVO button charts, shared on the
