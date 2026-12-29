@@ -1,0 +1,5 @@
+# VKB templates (from the Frontier forums) and the cards made from them: local only.
+cards/src/
+cards/*.png
+cards/*.pdf
+__pycache__/
