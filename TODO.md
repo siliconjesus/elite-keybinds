@@ -18,3 +18,4 @@ Status keys: `[ ]` to do, `[~]` in progress, `[!]` blocked, `[?]` idea, `[x]` do
 - 2026-12-21: Bound F2-F5 in Custom (galaxy map, system map, next route system, night vision) and added the Stream Deck page.
 - 2026-12-29: Live bindings saved to binds/snapshots/2026-12-29-1409: left-stick buttons now targeting, right stick fire groups and secondary fire, throttle moved to left Y axis.
 - 2026-12-29: Added scripts/cards.py: labelled VKB EVO cards (PNG, Letter and A4 PDF) from the bindings.
+- 2026-12-29: Swapped yaw and roll on the right stick (left/right = roll, twist = yaw); snapshot binds/snapshots/2026-12-29-1805, cards redrawn.
