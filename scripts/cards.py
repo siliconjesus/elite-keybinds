@@ -5,7 +5,7 @@ cards.py [FILE] [--out DIR]
 
 FILE defaults to the live Custom.4.2.binds. Writes evo-left.png and evo-right.png
 and two-page PDFs (cards-letter.pdf, cards-a4.pdf; landscape, 300 dpi, 1/4 inch
-margin) to DIR, default cards/. The templates are
+margin) to DIR, plus the same set for the SRV (evo-left-srv.png, cards-srv-letter.pdf, ...), default cards/. The templates are
 cards/src/evo-left.jpg and cards/src/evo-right.jpg; cards/layout.json gives each
 button's box on them in pixels.
 
@@ -59,22 +59,63 @@ NAMES = {
 }
 
 
+NAMES.update({
+    "SteeringAxis": "Steer", "BuggyPitchAxis": "Pitch (airborne)", "BuggyRollAxisRaw": "Roll (airborne)",
+    "BuggyTurretYawAxisRaw": "Turret yaw", "BuggyTurretPitchAxisRaw": "Turret pitch",
+    "DriveSpeedAxis": "Drive speed", "BuggyPrimaryFireButton": "Primary fire",
+    "BuggySecondaryFireButton": "Secondary fire", "BuggyCycleFireGroupNext": "Next fire group",
+    "BuggyCycleFireGroupPrevious": "Prev fire group", "VerticalThrustersButton": "Jump thrusters",
+    "RecallDismissShip": "Recall/dismiss ship", "ToggleCargoScoop_Buggy": "Cargo scoop",
+    "HeadlightsBuggyButton": "Headlights", "ToggleBuggyTurretButton": "Turret mode",
+    "SelectTarget_Buggy": "Target ahead", "AutoBreakBuggyButton": "Handbrake",
+    "ToggleDriveAssist": "Drive assist", "HeadLookToggle": "Head look",
+    "IncreaseEnginesPower_Buggy": "Pip to ENG", "IncreaseSystemsPower_Buggy": "Pip to SYS",
+    "IncreaseWeaponsPower_Buggy": "Pip to WEP", "ResetPowerDistribution_Buggy": "Reset pips",
+    "FocusLeftPanel": "Left panel", "FocusRightPanel": "Right panel",
+    "FocusCommsPanel": "Comms panel", "FocusRadarPanel": "Role panel",
+    "UI_Up": "UI up", "UI_Down": "UI down", "UI_Left": "UI left", "UI_Right": "UI right",
+    "UI_Select": "UI select", "UI_Back": "UI back", "SetSpeedZero": "Speed 0%",
+    "SetSpeed50": "Speed 50%", "SetSpeed75": "Speed 75%",
+    "LandingGearToggle": "Landing gear", "ToggleCargoScoop": "Cargo scoop",
+    "ShipSpotLightToggle": "Lights", "DeployHeatSink": "Heat sink",
+    "CyclePreviousSubsystem": "Prev subsystem", "ToggleFlightAssist": "Flight assist",
+    "RadarIncreaseRange": "Radar range +", "RadarDecreaseRange": "Radar range -",
+    "UpThrustButton": "Thrust up", "DownThrustButton": "Thrust down",
+    "LeftThrustButton": "Thrust left", "RightThrustButton": "Thrust right",
+})
+SRV_ONLY = {"SteeringAxis", "SteerLeftButton", "SteerRightButton", "DriveSpeedAxis",
+            "VerticalThrustersButton", "RecallDismissShip", "ToggleDriveAssist",
+            "AutoBreakBuggyButton", "HeadlightsBuggyButton", "ToggleBuggyTurretButton"}
+SHARED = ("UI_",)  # work in the ship and in the SRV
+
+
+def is_srv(a):
+    return a in SRV_ONLY or a.startswith("Buggy") or a.endswith("_Buggy")
+
+
 def nice(action):
-    if action in NAMES:
-        return NAMES[action]
+    for a in (action, action.removesuffix("_Buggy")):
+        if a in NAMES:
+            return NAMES[a]
     a = re.sub(r"(_Buggy|_Humanoid|Button|_Raw|Raw)$", "", action)
     return re.sub(r"(?<=[a-z])(?=[A-Z])", " ", a).capitalize()
 
 
-def lines_for(actions):
-    """[(text, colour)] for one control: ship line, then FSS / DSS lines."""
+def lines_for(actions, mode="ship"):
+    """[(text, colour)] for one control. Ship cards: ship line, then FSS / DSS line.
+    SRV cards: the SRV actions (and the shared UI ones)."""
+    if mode == "srv":
+        srv = [nice(a) for a in actions if is_srv(a) or a.startswith(SHARED)]
+        return [(" / ".join(srv), "black")] if srv else []
     ship, fss, dss, other = [], [], [], []
     for a in actions:
+        if is_srv(a):
+            continue
         if a.startswith("ExplorationFSS"):
             fss.append(nice(a))
         elif a.startswith(("ExplorationSAA", "SAA")):
             dss.append(nice(a))
-        elif a.startswith(("MultiCrew", "Humanoid", "Buggy")) or a.endswith("_Buggy"):
+        elif a.startswith(("MultiCrew", "Humanoid")):
             other.append(nice(a))
         else:
             ship.append(nice(a))
@@ -115,7 +156,7 @@ def draw_box(draw, box, lines, digits):
         top += hh + 4
 
 
-def render(side, used, layout, title):
+def render(side, used, layout, title, mode="ship"):
     img = Image.open(CARDS / "src" / f"evo-{side}.jpg").convert("RGB")
     draw = ImageDraw.Draw(img)
     dev = SIDES[side]
@@ -127,7 +168,7 @@ def render(side, used, layout, title):
         key = keys[0].split(":", 1)[1]
         mods = [k.split(":", 1)[1].replace("Joy_", "B") for k in keys[1:]]
         prefix = ("with " + "+".join(mods) + ": ") if mods else ""
-        for text, colour in lines_for(actions):
+        for text, colour in lines_for(actions, mode):
             per_key.setdefault(key, []).append((prefix + text, colour))
     for key, box in layout[side].items():
         lookup = key.replace("POV_", "Joy_POV1")
@@ -142,7 +183,8 @@ def render(side, used, layout, title):
         for i, (text, colour) in enumerate(per_key[key]):
             segs.append((("; " if i else "") + text, colour))
         rows.append(segs)
-    rows.append([("Black: ship   Blue: FSS / DSS scanners", "#666666")])
+    rows.append([("Black: ship   Blue: FSS / DSS scanners" if mode == "ship"
+                  else "SRV controls (UI navigation works everywhere)", "#666666")])
     for i, segs in enumerate(rows):
         f = fit(draw, "".join(t for t, _ in segs), w, 34 if i == 0 else 30, i == 0)
         cx = x
@@ -178,19 +220,21 @@ def main(argv):
     when = datetime.datetime.fromtimestamp(pathlib.Path(a.file).stat().st_mtime)
     out = pathlib.Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
-    pages = []
-    for side in SIDES:
-        title = f"{side.capitalize()} stick: {pathlib.Path(a.file).stem.split('.')[0]} preset, {when:%Y-%m-%d}"
-        img = render(side, used, layout, title)
-        img.save(out / f"evo-{side}.png", optimize=True)
-        pages.append(img)
-        print(out / f"evo-{side}.png")
-    for name, size in PAPER.items():
-        sheets = [on_paper(p, size) for p in pages]
-        path = out / f"cards-{name}.pdf"
-        sheets[0].save(path, save_all=True, append_images=sheets[1:], resolution=DPI)
-        print(path)
-
+    for mode, suffix in (("ship", ""), ("srv", "-srv")):
+        pages = []
+        for side in SIDES:
+            what = "SRV" if mode == "srv" else "Ship"
+            title = (f"{side.capitalize()} stick, {what}: "
+                     f"{pathlib.Path(a.file).stem.split('.')[0]} preset, {when:%Y-%m-%d}")
+            img = render(side, used, layout, title, mode)
+            img.save(out / f"evo-{side}{suffix}.png", optimize=True)
+            pages.append(img)
+            print(out / f"evo-{side}{suffix}.png")
+        for name, size in PAPER.items():
+            sheets = [on_paper(p, size) for p in pages]
+            path = out / f"cards{suffix}-{name}.pdf"
+            sheets[0].save(path, save_all=True, append_images=sheets[1:], resolution=DPI)
+            print(path)
 
 if __name__ == "__main__":
     main(sys.argv[1:])

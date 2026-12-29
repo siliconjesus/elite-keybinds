@@ -3,8 +3,8 @@
 
 assign.py [--file F] [--dry-run] ACTION=STICK:KEY ...
 
-STICK is L or R (left/right VKB EVO), KEY a game key name such as Joy_27,
-Joy_POV1Up or Joy_RXAxis. Buttons go in the first empty Primary/Secondary
+STICK is L or R (left/right VKB EVO) or K (keyboard), KEY a game key name such as Joy_27,
+Joy_POV1Up, Joy_RXAxis or Key_F2. Buttons go in the first empty Primary/Secondary
 slot; axes go in <Binding>. An action whose slots are all used is refused,
 unless written ACTION=STICK:KEY!secondary, which replaces the Secondary slot.
 
@@ -19,7 +19,7 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import binds  # noqa: E402
 
-STICKS = {"L": "231D0201", "R": "231D0200"}
+STICKS = {"L": "231D0201", "R": "231D0200", "K": "Keyboard"}
 EMPTY = re.compile(rb'<(Primary|Secondary|Binding) Device="\{NoDevice\}" Key="" />')
 
 
