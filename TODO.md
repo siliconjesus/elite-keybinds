@@ -16,3 +16,4 @@ Status keys: `[ ]` to do, `[~]` in progress, `[!]` blocked, `[?]` idea, `[x]` do
 - 2026-12-21: DualVKB preset built (axes only) and installed beside Custom; not selected in the game yet.
 - 2026-12-21: Live bindings saved to binds/snapshots/2026-12-21-1942 before binding more keys.
 - 2026-12-21: Bound F2-F5 in Custom (galaxy map, system map, next route system, night vision) and added the Stream Deck page.
+- 2026-12-29: Live bindings saved to binds/snapshots/2026-12-29-1409: left-stick buttons now targeting, right stick fire groups and secondary fire, throttle moved to left Y axis.
