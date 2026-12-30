@@ -8,7 +8,7 @@ Status keys: `[ ]` to do, `[~]` in progress, `[!]` blocked, `[?]` idea, `[x]` do
 - [ ] Record the right stick's button numbers with scripts/buttons.py, then bind weapons, targeting and countermeasures
 - [~] Test the Stream Deck Elite page in the game
 - [x] Invert the right stick twist for ship yaw (YawAxisRaw): done in the game 2026-12-29
-- [?] Invert it for SRV airborne roll (BuggyRollAxisRaw) too, if it feels backwards when driving
+- [ ] Invert the SRV airborne roll on the right twist too (BuggyRollAxisRaw, R:Joy_RZAxis): `<Inverted Value="1" />`, with the game closed
 - [ ] Swap boost and FSD on the left stick: HyperSuperCombination L:Joy_3 (A2 red) <-> UseBoostJuice L:Joy_4 (B1); leave the FSS/DSS actions on those buttons where they are; with the game closed
 - [ ] Flip primary and secondary fire between the sticks (PrimaryFire to R:Joy_1, SecondaryFire to L:Joy_1, and the SRV pair); keep FSS zoom on L:Joy_1; with the game closed unless done in-game
 
