@@ -7,7 +7,8 @@ Status keys: `[ ]` to do, `[~]` in progress, `[!]` blocked, `[?]` idea, `[x]` do
 - [~] Test the DualVKB axes in the game (direction of throttle, pitch, twist)
 - [ ] Record the right stick's button numbers with scripts/buttons.py, then bind weapons, targeting and countermeasures
 - [~] Test the Stream Deck Elite page in the game
-- [ ] Invert the right stick twist (Joy_RZAxis): ship yaw (YawAxisRaw) and SRV airborne roll (BuggyRollAxisRaw) both use it; set `<Inverted Value="1" />` with the game closed
+- [x] Invert the right stick twist for ship yaw (YawAxisRaw): done in the game 2026-12-29
+- [?] Invert it for SRV airborne roll (BuggyRollAxisRaw) too, if it feels backwards when driving
 
 ## Later
 - [x] Printable reference card (scripts/cards.py)
@@ -24,3 +25,4 @@ Status keys: `[ ]` to do, `[~]` in progress, `[!]` blocked, `[?]` idea, `[x]` do
 - 2026-12-29: Thrusters on the right 8-way hat (up/down vertical, left/right lateral); snapshot binds/snapshots/2026-12-29-1813-b.
 - 2026-12-29: SRV bindings mirror the ship layout (steer/turret on right X/Y, drive speed on left Y, jump thrusters on the right hat up, recall ship/scoop/headlights on the right base, panels, pips, handbrake, drive assist); SRV cards added; snapshot binds/snapshots/2026-12-29-1815.
 - 2026-12-29: Ship PDFs get a third page: on-foot keyboard and mouse bindings on a 104-key keyboard plus a grouped list.
+- 2026-12-29: Ship yaw (right twist) inverted in the game; snapshot binds/snapshots/2026-12-29-1913.
