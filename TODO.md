@@ -8,9 +8,9 @@ Status keys: `[ ]` to do, `[~]` in progress, `[!]` blocked, `[?]` idea, `[x]` do
 - [ ] Record the right stick's button numbers with scripts/buttons.py, then bind weapons, targeting and countermeasures
 - [~] Test the Stream Deck Elite page in the game
 - [x] Invert the right stick twist for ship yaw (YawAxisRaw): done in the game 2026-12-29
-- [ ] Invert the SRV airborne roll on the right twist too (BuggyRollAxisRaw, R:Joy_RZAxis): `<Inverted Value="1" />`, with the game closed
-- [ ] Swap boost and FSD on the left stick: HyperSuperCombination L:Joy_3 (A2 red) <-> UseBoostJuice L:Joy_4 (B1); leave the FSS/DSS actions on those buttons where they are; with the game closed
-- [ ] Flip primary and secondary fire between the sticks (PrimaryFire to R:Joy_1, SecondaryFire to L:Joy_1, and the SRV pair); keep FSS zoom on L:Joy_1; with the game closed unless done in-game
+- [x] Invert the SRV airborne roll on the right twist too (BuggyRollAxisRaw, R:Joy_RZAxis): `<Inverted Value="1" />`, with the game closed
+- [x] Swap boost and FSD on the left stick: HyperSuperCombination L:Joy_3 (A2 red) <-> UseBoostJuice L:Joy_4 (B1); leave the FSS/DSS actions on those buttons where they are; with the game closed
+- [x] Flip primary and secondary fire between the sticks (PrimaryFire to R:Joy_1, SecondaryFire to L:Joy_1, and the SRV pair); keep FSS zoom on L:Joy_1; with the game closed unless done in-game
 
 ## Later
 - [x] Printable reference card (scripts/cards.py)
@@ -28,3 +28,4 @@ Status keys: `[ ]` to do, `[~]` in progress, `[!]` blocked, `[?]` idea, `[x]` do
 - 2026-12-29: SRV bindings mirror the ship layout (steer/turret on right X/Y, drive speed on left Y, jump thrusters on the right hat up, recall ship/scoop/headlights on the right base, panels, pips, handbrake, drive assist); SRV cards added; snapshot binds/snapshots/2026-12-29-1815.
 - 2026-12-29: Ship PDFs get a third page: on-foot keyboard and mouse bindings on a 104-key keyboard plus a grouped list.
 - 2026-12-29: Ship yaw (right twist) inverted in the game; snapshot binds/snapshots/2026-12-29-1913.
+- 2026-12-29: Boost/FSD swapped on the left stick (boost L3, FSD L4), primary fire to the right trigger and secondary to the left (ship and SRV), SRV roll inverted; snapshot binds/snapshots/2026-12-29-1955, cards redrawn.
