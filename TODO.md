@@ -29,3 +29,4 @@ Status keys: `[ ]` to do, `[~]` in progress, `[!]` blocked, `[?]` idea, `[x]` do
 - 2026-12-29: Ship PDFs get a third page: on-foot keyboard and mouse bindings on a 104-key keyboard plus a grouped list.
 - 2026-12-29: Ship yaw (right twist) inverted in the game; snapshot binds/snapshots/2026-12-29-1913.
 - 2026-12-29: Boost/FSD swapped on the left stick (boost L3, FSD L4), primary fire to the right trigger and secondary to the left (ship and SRV), SRV roll inverted; snapshot binds/snapshots/2026-12-29-1955, cards redrawn.
+- 2027-01-01: FSS and DSS (surface scanner) camera moved from the left stick axes to the right stick (FSS pitch inverted); Slash also exits the DSS third-person view; snapshot binds/snapshots/2027-01-01-1406, cards redrawn.
